@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
         'cluster_1' => $cluster1['jml'] . "",
         'cluster_2' => $cluster2['jml'] . "",
         'cluster_3' => $cluster3['jml'] . "",
-        'toko' => count($tokoArray),
+        'total_toko' => count($tokoArray),
         'max_cluster_1' => "30",
         'max_cluster_2' => "30",
         'max_cluster_3' => "30",
