@@ -106,6 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
         while ($rowStepRenvi = $getStepRenvis->fetch_array(MYSQLI_ASSOC)) {
             $id_contact = $rowStepRenvi['id_contact'];
+            $id_renvi = $rowStepRenvi['id_renvi'];
 
             // Last of All Type Visit
             // $allTypLastVisit = $this->db->order_by('date_visit', 'DESC')->get_where('tb_visit', ['id_contact' => $id_contact])->row_array();
@@ -138,6 +139,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                 if (!is_numeric($storeLat) || !is_numeric($storeLong)) {
                     continue;
                 }
+
+                // Get id_invoice
+                $renvitagihans = mysqli_query($conn, " SELECT * FROM tb_renvis_jatem WHERE id_contact = '$id_contact' AND is_visited = 0 LIMIT 1 ")->fetch_array(MYSQLI_ASSOC);
+
+                $invoiceWaiting = mysqli_query($conn, " SELECT * FROM tb_invoice JOIN tb_surat_jalan ON tb_surat_jalan.id_surat_jalan = tb_invoice.id_surat_jalan WHERE tb_surat_jalan.id_contact = '$id_contact' AND tb_invoice.status_invoice = 'waiting' AND total_invoice > 500 ")->fetch_array(MYSQLI_ASSOC);
+
+                $id_invoice = "0";
+
+                if ($getRenviTagihan) {
+                    $id_invoice = $getRenviTagihan['id_invoice'];
+                } else {
+                    if ($invoiceWaiting) {
+                        $id_invoice = $invoiceWaiting['id_invoice'];
+                    }
+                }
+
+                $rowStepRenvi['id_invoice'] = $id_invoice;
 
                 // Kedua array harus selalu sinkron
                 $renvis[] = $rowStepRenvi;
