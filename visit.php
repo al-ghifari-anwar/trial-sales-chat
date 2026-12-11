@@ -10,7 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
             $id_user = $_GET['u'];
             $id_contact = $_GET['s'];
 
-            $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_contact ON tb_contact.id_contact = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' AND tb_visit.id_contact = '$id_contact' AND tb_visit.source_visit NOT LIKE '%bc%' ORDER BY date_visit DESC");
+            $dateFrom = !empty($_GET['date_from']) ? $_GET['date_from'] : date('Y-m-d');
+            $dateTo = !empty($_GET['date_to']) ? $_GET['date_to'] : date('Y-m-d');
+
+            $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_contact ON tb_contact.id_contact = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' AND tb_visit.id_contact = '$id_contact' AND tb_visit.source_visit NOT LIKE '%bc%' AND DATE(date_visit) >= '$dateFrom' AND DATE(date_visit) <= '$dateTo' ORDER BY date_visit DESC");
 
             echo mysqli_error($conn);
 
@@ -39,7 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
             $id_user = $_GET['u'];
             $id_contact = $_GET['g'];
 
-            $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_gudang ON tb_gudang.id_gudang = tb_visit.id_contact WHERE id_user = '$id_user' AND tb_visit.id_contact = '$id_contact' ORDER BY date_visit DESC");
+            $dateFrom = !empty($_GET['date_from']) ? $_GET['date_from'] : date('Y-m-d');
+            $dateTo = !empty($_GET['date_to']) ? $_GET['date_to'] : date('Y-m-d');
+
+            $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_gudang ON tb_gudang.id_gudang = tb_visit.id_contact WHERE id_user = '$id_user' AND tb_visit.id_contact = '$id_contact' AND DATE(date_visit) >= '$dateFrom' AND DATE(date_visit) <= '$dateTo' ORDER BY date_visit DESC");
 
             echo mysqli_error($conn);
 
@@ -59,7 +65,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
         } else {
             if (isset($_GET['cat']) && $_GET['cat'] == 'sales') {
                 $id_user = $_GET['u'];
-                $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_contact ON tb_contact.id_contact = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' ORDER BY date_visit DESC LIMIT 200");
+                $dateFrom = !empty($_GET['date_from']) ? $_GET['date_from'] : date('Y-m-d');
+                $dateTo = !empty($_GET['date_to']) ? $_GET['date_to'] : date('Y-m-d');
+
+                $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_contact ON tb_contact.id_contact = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' AND DATE(date_visit) >= '$dateFrom' AND DATE(date_visit) <= '$dateTo' ORDER BY date_visit DESC LIMIT 200");
 
                 while ($rowVisit = $getVisit->fetch_array(MYSQLI_ASSOC)) {
                     $id_contact = $rowVisit['id_contact'];
@@ -83,7 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                 }
             } else if (isset($_GET['cat']) && $_GET['cat'] == 'courier') {
                 $id_user = $_GET['u'];
-                $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_gudang ON tb_gudang.id_gudang = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' ORDER BY date_visit DESC");
+                $dateFrom = !empty($_GET['date_from']) ? $_GET['date_from'] : date('Y-m-d');
+                $dateTo = !empty($_GET['date_to']) ? $_GET['date_to'] : date('Y-m-d');
+
+                $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_gudang ON tb_gudang.id_gudang = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' AND DATE(date_visit) >= '$dateFrom' AND DATE(date_visit) <= '$dateTo' ORDER BY date_visit DESC");
 
                 while ($rowVisit = $getVisit->fetch_array(MYSQLI_ASSOC)) {
                     $id_visit = $rowVisit['id_visit'];
@@ -100,7 +112,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                 }
             } else if (!isset($_GET['cat'])) {
                 $id_user = $_GET['u'];
-                $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_contact ON tb_contact.id_contact = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' ORDER BY date_visit DESC");
+                $dateFrom = !empty($_GET['date_from']) ? $_GET['date_from'] : date('Y-m-d');
+                $dateTo = !empty($_GET['date_to']) ? $_GET['date_to'] : date('Y-m-d');
+
+                $getVisit = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_contact ON tb_contact.id_contact = tb_visit.id_contact WHERE tb_visit.id_user = '$id_user' AND DATE(date_visit) >= '$dateFrom' AND DATE(date_visit) <= '$dateTo' ORDER BY date_visit DESC");
 
                 while ($rowVisit = $getVisit->fetch_array(MYSQLI_ASSOC)) {
                     $id_contact = $rowVisit['id_contact'];
@@ -128,7 +143,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
     if (isset($_GET['a']) && isset($_GET['s'])) {
         $id_contact = $_GET['s'];
-        $getUser = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_user ON tb_user.id_user = tb_visit.id_user WHERE id_contact = '$id_contact' GROUP BY tb_visit.id_user");
+        $dateFrom = !empty($_GET['date_from']) ? $_GET['date_from'] : date('Y-m-d');
+        $dateTo = !empty($_GET['date_to']) ? $_GET['date_to'] : date('Y-m-d');
+
+        $getUser = mysqli_query($conn, "SELECT * FROM tb_visit JOIN tb_user ON tb_user.id_user = tb_visit.id_user WHERE id_contact = '$id_contact' AND DATE(date_visit) >= '$dateFrom' AND DATE(date_visit) <= '$dateTo' GROUP BY tb_visit.id_user");
 
         while ($rowUser = $getUser->fetch_array(MYSQLI_ASSOC)) {
             $id_visit = $rowVisit['id_visit'];
