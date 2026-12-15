@@ -12,11 +12,11 @@ for ($i = 0; $i < 90; $i++) {
 
     $number = $i + 1;
 
-    $nama = "Toko Trial " . $number;
+    $nama = "Toko Trial Apple " . $number;
     $nomor_hp = "62895636998639";
     $store_owner = "Kipli Josjis";
     $tgl_lahir = '0000-00-00';
-    $id_city = 104;
+    $id_city = 103;
     $mapsUrl = "-7.4610547,112.7516211";
     $termin_payment = 30;
     $nomor_cat_1 = "Owner";
