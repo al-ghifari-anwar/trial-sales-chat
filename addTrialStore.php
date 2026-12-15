@@ -22,7 +22,7 @@ for ($i = 0; $i < 90; $i++) {
     $nomor_cat_1 = "Owner";
     $address = "Kawasan industri safe n lock block AH5827, Jalan Lingkar Timur, Rangkah Kidul, Kec. Sidoarjo, Kabupaten Sidoarjo, Jawa Timur 61234";
 
-    $result = mysqli_query($conn, "INSERT INTO tb_contact(nama, nomorhp, store_owner, tgl_lahir, id_city, maps_url,termin_payment, nomor_cat_1, address) VALUES('$nama', '$nomor_hp','$store_owner', '$tgl_lahir', $id_city, '$mapsUrl', $termin_payment, '$nomor_cat_1','$address')");
+    $result = mysqli_query($conn, "INSERT INTO tb_contact(nama, nomorhp, store_owner, tgl_lahir, id_city, maps_url,termin_payment, nomor_cat_1, address, cluster) VALUES('$nama', '$nomor_hp','$store_owner', '$tgl_lahir', $id_city, '$mapsUrl', $termin_payment, '$nomor_cat_1','$address',$cluster)");
 }
 
 $response = ["response" => 200, "status" => "ok", "message" => "Berhasil menambah data kontak!"];
