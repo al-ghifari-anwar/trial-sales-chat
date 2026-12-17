@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
         $checkYes = mysqli_query($conn, " SELECT COUNT(*) AS total_confirmed FROM tb_jadwal_visit WHERE id_city = $id_city AND date_jadwal_visit = '$dateGroup' AND is_yes = 1 ")->fetch_array(MYSQLI_ASSOC);
 
-        $checkYesNew = mysqli_query($conn, " SELECT COUNT(*) AS total_confirmed FROM tb_step_renvi WHERE id_city = $id_city AND date_step_renvi = '$dateGroup' AND is_yes = 1 AND id_contact NOT IN (SELECT id_contact FROM tb_jadwal_visit WHERE id_city = $id_city AND date_jadwal_visit = '$dateGroup')")->fetch_array(MYSQLI_ASSOC);
+        $checkYesNew = mysqli_query($conn, " SELECT COUNT(*) AS total_confirmed FROM tb_step_renvi WHERE id_city = $id_city AND date_step_renvi = '$dateGroup' AND is_yes = 1 AND id_contact NOT IN (SELECT id_contact FROM tb_jadwal_visit WHERE id_city = $id_city AND date_jadwal_visit = '$dateGroup' AND is_yes = 1)")->fetch_array(MYSQLI_ASSOC);
 
         $detailVisits[] = ['tgl' => $dateGroup, 'total' => count($arrayTotal)];
         $detailConfirmed[] = ['tgl' => $dateGroup, 'total' => $checkYes['total_confirmed']];
