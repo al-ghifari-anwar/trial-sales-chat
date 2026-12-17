@@ -191,6 +191,38 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
         $checkVisit = mysqli_query($conn, "SELECT * FROM tb_visit WHERE id_contact = '$id_contact' AND id_user = '$id_user' AND DATE(date_visit) = '$dateNow'");
         $rowVisit = $checkVisit->fetch_array(MYSQLI_ASSOC);
 
+        $invoices = mysqli_query($conn, "SELECT * FROM tb_invoice ti JOIN tb_surat_jalan tsj ON tsj.id_surat_jalan = ti.id_surat_jalan JOIN tb_contact tc ON tc.id_contact = tsj.id_contact WHERE tsj.id_contact = $id_contact AND ti.status_invoice = 'waiting'");
+
+        $total_sisa_hutang = 0;
+
+        while ($rowInvoice = $invoices->fetch_array(MYSQLI_ASSOC)) {
+            $id_invoice = $rowInvoice['id_invoice'];
+            // Jatem Days
+            // $jatemInv = date('Y-m-d', strtotime("+30" . " days", strtotime($rowInvoice['date_invoice'])));
+
+            // if ($rowInvoice['is_cod'] == 1) {
+            //     $jatemInv =  date('Y-m-d', strtotime("+1" . " days", strtotime($rowInvoice['date_invoice'])));
+            // } else {
+            //     if ($rowInvoice['termin_payment'] != 30) {
+            //         $jatemInv = date('Y-m-d', strtotime("+" . $rowInvoice['termin_payment'] . " days", strtotime($rowInvoice['date_invoice'])));
+            //     }
+            // }
+
+            // $dateInv1 = new DateTime(date("Y-m-d"));
+            // $dateInv2 = new DateTime($jatemInv);
+            // $daysInvJatem  = $dateInv2->diff($dateInv1)->format('%a');
+            // $operanInvJatem = "";
+            // if ($dateInv1 < $dateInv2) {
+            //     $operanInvJatem = "-";
+            // }
+            // $daysInvJatem = $operanInvJatem . $daysInvJatem;
+
+            $payments = mysqli_query($conn, "SELECT SUM(amount_payment) AS amount_payment FROM tb_payment WHERE id_invoice = '$id_invoice'")->fetch_array(MYSQLI_ASSOC);
+            $sisaHutang = $rowInvoice['total_invoice'] - $payment['amount_payment'];
+
+            $total_sisa_hutang += $sisaHutang;
+        }
+
         if ($rowVisit) {
             $response = ["response" => 200, "status" => "ok", "message" => "Visit sudah tersimpan! "];
             echo json_encode($response);
@@ -235,6 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                     mysqli_query($conn, "UPDATE tb_step_renvi SET is_visited = 1 WHERE id_contact = '$id_contact' AND date_step_renvi = '$dateNow' AND is_visited = 0");
 
                     $message = "Terimakasih telah melakukan pembayaran sebesar Rp. " . number_format($pay_value, 0, ',', '.') . ". ";
+                    $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
 
                     if ($id_distributor != 8) {
 
@@ -287,6 +320,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
                             $messageDate = "";
                             $message = "Toko " . $nama . " telah melakukan pembayaran sebesar Rp. " . number_format($pay_value, 0, ',', '.') . ". \n Kota: " . $city;
+                            $message .= "\n Total sisa hutang adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
 
                             if ($rowInv['status_invoice'] == 'paid') {
                                 $checkPayment = mysqli_query($conn, "SELECT * FROM tb_payment WHERE id_invoice = '$id_invoice' ORDER BY date_payment DESC LIMIT 1")->fetch_array(MYSQLI_ASSOC);
@@ -394,6 +428,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
                     if ($insertVisit) {
                         $message = "Hari ini kami belum menerima pembayaran dan janji bayar pada tanggal " . date('d M Y', strtotime($pay_date)) . ". Terimakasih";
+                        $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
 
                         if ($id_distributor != 8) {
 
@@ -444,6 +479,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
                             if ($res['status'] == 'success') {
                                 $message = "Toko " . $nama . " menjanjikan pembayaran pada tanggal " . date("Y-m-d", strtotime($pay_date)) . " \n Kota: " . $city;
+                                $message .= "\n Total sisa hutang adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
 
                                 $telegram = mysqli_query($conn, "SELECT * FROM tb_telegram LIMIT 1")->fetch_array(MYSQLI_ASSOC);
 
@@ -575,6 +611,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                     $id_distributor = $rowUser['id_distributor'];
 
                     $message = "Terimakasih atas waktu kunjungannya.. ";
+                    $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
 
                     $full_name = $rowUser['full_name'];
 
@@ -645,6 +682,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                     $id_distributor = $rowUser['id_distributor'];
 
                     $message = "Terimakasih atas waktu kunjungannya. ";
+                    $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
 
                     $full_name = $rowUser['full_name'];
 
