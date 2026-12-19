@@ -193,6 +193,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
         $invoices = mysqli_query($conn, "SELECT * FROM tb_invoice ti JOIN tb_surat_jalan tsj ON tsj.id_surat_jalan = ti.id_surat_jalan JOIN tb_contact tc ON tc.id_contact = tsj.id_contact WHERE tsj.id_contact = $id_contact AND ti.status_invoice = 'waiting'");
 
+        $last_payment = mysqli_query($conn, "SELECT * FROM  tb_payment tp JOIN tb_invoice ti ON ti.id_invoice = tp.id_invoice JOIN tb_surat_jalan tsj ON tsj.id_surat_jalan = ti.id_usrat_jalan WHERE tsj.id_contact = '$id_contact' ORDER BY tp.date_payment DESC LIMIT 1")->fetch_array(MYSQLI_ASSOC);
+
+        $messageLastPayment = "";
+
+        if ($last_payment) {
+            $messageLastPayment = " Pembayaran terakhir sejumlah " . number_format($total_sisa_hutang, 0, ',', '.') . " dibayarkan pada tanggal " . date('d M Y', strtotime($last_payment['date_payment']));
+        }
+
         $total_sisa_hutang = 0;
 
         while ($rowInvoice = $invoices->fetch_array(MYSQLI_ASSOC)) {
@@ -267,7 +275,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                     mysqli_query($conn, "UPDATE tb_step_renvi SET is_visited = 1 WHERE id_contact = '$id_contact' AND date_step_renvi = '$dateNow' AND is_visited = 0");
 
                     $message = "Terimakasih telah melakukan pembayaran sebesar Rp. " . number_format($pay_value, 0, ',', '.') . ". ";
-                    $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
+                    $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang - $pay_value, 0, ',', '.');
+                    $message .= " Sisa ini akan kami konfirmasi setelah pembukuan dilakukan.";
 
                     if ($id_distributor != 8) {
 
@@ -429,6 +438,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                     if ($insertVisit) {
                         $message = "Hari ini kami belum menerima pembayaran dan janji bayar pada tanggal " . date('d M Y', strtotime($pay_date)) . ". Terimakasih";
                         $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
+                        $message .= $messageLastPayment;
 
                         if ($id_distributor != 8) {
 
@@ -612,6 +622,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
                     $message = "Terimakasih atas waktu kunjungannya.. ";
                     $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
+                    $message .= $messageLastPayment;
 
                     $full_name = $rowUser['full_name'];
 
@@ -683,6 +694,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
                     $message = "Terimakasih atas waktu kunjungannya. ";
                     $message .= " Total sisa hutang anda adalah: Rp. " . number_format($total_sisa_hutang, 0, ',', '.');
+                    $message .= $messageLastPayment;
 
                     $full_name = $rowUser['full_name'];
 
