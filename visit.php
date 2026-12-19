@@ -198,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
         $messageLastPayment = "";
 
         if ($last_payment) {
-            $messageLastPayment = " Pembayaran terakhir sejumlah " . number_format($total_sisa_hutang, 0, ',', '.') . " dibayarkan pada tanggal " . date('d M Y', strtotime($last_payment['date_payment']));
+            $messageLastPayment = " Pembayaran terakhir sejumlah " . number_format($last_payment['amount_payment'], 0, ',', '.') . " dibayarkan pada tanggal " . date('d M Y', strtotime($last_payment['date_payment']));
         }
 
         $total_sisa_hutang = 0;
