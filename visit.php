@@ -195,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
         $invoices = mysqli_query($conn, "SELECT * FROM tb_invoice ti JOIN tb_surat_jalan tsj ON tsj.id_surat_jalan = ti.id_surat_jalan JOIN tb_contact tc ON tc.id_contact = tsj.id_contact WHERE tsj.id_contact = $id_contact AND ti.status_invoice = 'waiting'");
 
-        $last_payment = mysqli_query($conn, "SELECT * FROM  tb_payment tp JOIN tb_invoice ti ON ti.id_invoice = tp.id_invoice JOIN tb_surat_jalan tsj ON tsj.id_surat_jalan = ti.id_usrat_jalan WHERE tsj.id_contact = '$id_contact' ORDER BY tp.date_payment DESC LIMIT 1")->fetch_array(MYSQLI_ASSOC);
+        $last_payment = mysqli_query($conn, "SELECT * FROM  tb_payment tp JOIN tb_invoice ti ON ti.id_invoice = tp.id_invoice JOIN tb_surat_jalan tsj ON tsj.id_surat_jalan = ti.id_surat_jalan WHERE tsj.id_contact = '$id_contact' ORDER BY tp.date_payment DESC LIMIT 1")->fetch_array(MYSQLI_ASSOC);
 
         $messageLastPayment = "";
 
